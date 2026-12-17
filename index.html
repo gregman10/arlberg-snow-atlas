@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08121f">
+<meta name="description" content="Explore hourly, weekend and seven-day snowfall across the Arlberg in 3D. Compare resort elevations, forecasts and snow measurements in Austria.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Arlberg Snow Atlas">
+<meta property="og:description" content="Spin the mountains in 3D and see fresh snow forecasts for Lech, Zürs and the Arlberg.">
+<title>Arlberg Snow Atlas</title>
+<link rel="stylesheet" href="atlas.css?v=2">
+<script defer src="windows.js?v=2"></script>
+<script defer src="app.js?v=2"></script>
+</head>
+<body>
+<header>
+ <div class="row brand"><svg width="40" height="32" viewBox="0 0 42 32" stroke="#84e8ff" stroke-width="2.4" fill="none" aria-hidden="true"><path d="M2 27L16 4L24 18L30 9L40 27H2M10 27L17 16L24 27M18 27L25 16"/></svg>SNOW ATLAS</div>
+ <nav id="period" aria-label="Snowfall period">
+  <button data-view="past">Past 7 days</button>
+  <button data-view="weekend" class="active">Weekend</button>
+  <button data-view="next">Next 7 days</button>
+  <button id="short" aria-haspopup="dialog">Hourly</button>
+ </nav>
+ <div class="row sync"><span id="status" role="status">Checking for updates…</span><button id="shareMap" aria-label="Share map" title="Share map"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2M7 7l5-5 5 5M6 10H4v11h16V10h-2"/></svg></button><button id="refresh" aria-label="Refresh data" title="Refresh data"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2-5M20 3v5h-5"/></svg><span>Refresh</span></button></div>
+</header>
+<div id="notice" role="alert" hidden></div>
+<main>
+ <section aria-label="3D snowfall terrain">
+  <div id="chart"><canvas aria-label="Rotate and tilt by dragging. Use the ranked list for all snowfall amounts."></canvas><div id="pins"></div></div>
+  <div id="title"><div class="micro">Austria / Alps</div><h1>Arlberg</h1><div id="range">Lech · Zürs · St. Anton</div><small id="kind"></small></div>
+  <div id="controls"><div id="north">N<svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1L18 21L10 17L2 21Z" fill="#9cebff"/><path d="M10 1V17L18 21Z" fill="#478baa"/></svg></div><div class="box"><button aria-label="Zoom in" id="plus">+</button><button aria-label="Zoom out" id="minus">−</button><button aria-label="Reset view" id="reset">⟲</button></div></div>
+  <div id="loading" role="status"><span></span> Fetching snowfall for the Arlberg…</div>
+  <div id="legend" hidden><div class="micro" id="legendTitle"></div><div id="scale"></div><div class="row" id="ticks"></div></div>
+  <small id="hint">Drag to rotate · Scroll to zoom</small>
+ </section>
+ <aside class="box">
+  <div class="row"><h2>New snowfall</h2><button id="unit" aria-label="Toggle centimeters and inches">cm</button></div>
+  <div id="weekdays" hidden><button data-view="weekend">Both days</button><button data-view="sat">Sat</button><button data-view="sun">Sun</button></div>
+  <div class="row subtitle"><small id="source">Open-Meteo · Best Match</small><button id="station">Measurements</button></div>
+  <div id="list"></div>
+  <div id="detail"></div>
+  <button id="compare" hidden>Compare forecasts</button>
+ </aside>
+</main>
+<footer><span>All times in Austria · Open-Meteo &amp; GeoSphere Austria</span><button id="info">Data &amp; map notes</button></footer>
+<dialog id="hours"><div class="row"><h2>Hourly periods</h2><button data-close>Close</button></div>
+ <div id="choices"><button data-view="h1">Last hour</button><button data-view="h6">Last 6 hours</button><button data-view="h24">Last 24 hours</button><button data-view="n24">Next 24 hours</button><button data-view="n72">Next 72 hours</button></div>
+</dialog>
+<dialog id="measures"><div class="row"><h2>Measured snowfall</h2><button data-close>Close</button></div><div id="readings"></div>
+<p>GeoSphere Austria reports fresh snow measured by hand over 24 hours ending at 06:00 UTC. Each row shows the local end date. A dash means no reading was available.</p>
+<p>The Warth model uses the same hours at the nearby map point. Langen is a separate station west of Stuben. Measurements apply only at the instrument sites.</p>
+<a href="https://data.hub.geosphere.at/dataset/klima-v2-1d" target="_blank" rel="noopener">GeoSphere Austria station data</a></dialog>
+<dialog id="models"><div class="row"><h2>Forecast comparison</h2><button data-close>Close</button></div><div id="comparison"></div>
+<p>The map uses Open-Meteo Best Match, which combines available forecasts for this location. These additional models cover larger areas and can disagree on the snow line. A dash means the model lacks coverage for part of this period.</p></dialog>
+<dialog id="notes"><div class="row"><h2>Reading the map</h2><button data-close>Close</button></div>
+<p>Drag to rotate or tilt, pinch or scroll to zoom. Select a location to see its snowfall over time. Tap the unit to switch between centimeters and inches.</p>
+<p>Weekend covers all of Saturday and Sunday in Austria, including the current weekend until Monday. Past and next seven days cover 168 hours, ending or starting at the most recent whole hour. All dates use Vienna time.</p>
+<p>The map sums <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo</a> hourly snowfall. Past values are model estimates. Future values are forecasts. Measurements opens separate station records. Snow depth and avalanche danger are outside this map’s scope.</p>
+<p>Colors blend 81 grid estimates and nine named points using distance weighting. The scale adapts to each period. Relief is exaggerated. Slopes can differ within a model cell.</p>
+<p>The map checks for fresh data on opening, on return and every hour while visible. The header shows when it retrieved the feed. Forecast providers update on their own schedules.</p>
+<p><a href="https://www.lechzuers.com/en/snow-report" target="_blank" rel="noopener">Lech Zürs snow report</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles by Mapzen</a> via AWS Open Data. Weather data © Open-Meteo and GeoSphere Austria, CC BY 4.0.</p></dialog>
+<dialog id="linkBox"><div class="row"><h2>Share map</h2><button data-close>Close</button></div><p>Anyone with this link can open the map.</p><input readonly aria-label="Map link" id="mapAddress"><button id="copyMap">Copy link</button></dialog>
+<script src="share.js"></script>
+</body></html>
